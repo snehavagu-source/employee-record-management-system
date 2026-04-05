@@ -1,0 +1,48 @@
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body { background: #f4f7f6; height: 100vh; }
+
+/* Teal Header */
+.top-header {
+    background: #00796b; color: white;
+    padding: 12px 30px; display: flex; justify-content: space-between;
+}
+
+.top-nav a { color: white; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+/* Sidebar - Only Profile Option */
+.layout-container { display: flex; height: calc(100vh - 50px); }
+.sidebar { width: 240px; background: #262c31; padding: 30px 20px; }
+.logo-text { color: #2ecc71; margin-bottom: 40px; font-size: 22px; }
+
+.menu-item {
+    width: 100%; padding: 12px; background: #32393f; 
+    border: none; color: white; text-align: left; 
+    border-radius: 6px; font-size: 15px; cursor: default;
+}
+
+/* Profile Card Styling */
+.main-content { flex: 1; padding: 40px; }
+.profile-card {
+    background: white; padding: 30px; border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.profile-header { display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+.user-avatar { border-radius: 50%; width: 80px; }
+
+/* Pure Black Headings */
+h1, h3 { color: #000000 !important; font-weight: 600; }
+
+.details-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+.info-card { background: #fafafa; padding: 15px; border-radius: 8px; border: 1px solid #eee; }
+
+.skill-tags span {
+    background: #e0f2f1; color: #00796b; padding: 5px 12px;
+    border-radius: 15px; font-size: 12px; margin-right: 5px; font-weight: 500;
+}
+
+.footer-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px; }
+.btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; color: white; }
+.btn-edit { background: #00796b; }
+.btn-pdf { background: #e74c3c; }

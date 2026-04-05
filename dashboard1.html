@@ -1,0 +1,122 @@
+<html>
+<head>
+    <title>Employee Record Management System</title>
+    <style>
+        /* Base Styles */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: #f8f9fa; overflow: hidden; } 
+
+        /* Header Navigation */
+        .header {
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            height: 60px;
+            position: fixed;
+            top: 0; width: 100%; z-index: 1000;
+        }
+        .logo { font-size: 18px; font-weight: bold; color: teal; text-decoration: none; }
+        .header-contents { list-style: none; display: flex; gap: 10px; margin: 0; }
+        .header-contents li a { 
+            text-decoration: none; color: #333; font-weight: 500; 
+            padding: 10px 12px; display: block; cursor: pointer; border-radius: 4px;
+        }
+        .header-contents li a:hover, .active-nav { color: teal; background: rgba(0,128,128,0.1); }
+
+        /* Main Content Area */
+        main {
+            position: relative;
+            height: 100vh;
+            padding-top: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        /* Background Blur Image */
+        main::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('https://static.vecteezy.com/system/resources/thumbnails/035/485/321/small_2x/ai-generated-bright-and-clean-office-environment-abstract-background-bright-office-with-plants-and-large-windows-by-generated-ai-photo.jpg');
+            background-size: cover; background-position: center; filter: blur(4px); z-index: -1;
+        }
+
+        /* Welcome Section */
+        #welcome-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px; padding: 25px; margin: 10px;
+            width: 90%; max-width: 650px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* Iframe for index.html and list.html */
+        .content-frame {
+            width: 100%;
+            height: calc(100vh - 60px); 
+            border: none;
+            display: none; 
+            background: white;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a class="logo" href="#">Employee Record Management System</a>
+        <ul class="header-contents">
+            <li><a onclick="showPage('home')">Home</a></li>
+            <li><a href="employelist.html">Employees</a></li>
+            <li><a id="nav-attendance" onclick="showPage('attendance')">Attendance</a></li>
+            <li><a id="nav-list" onclick="showPage('list')">List</a></li>
+            <li><a href="recruitment.html">Jobs</a></li>
+            <li><a href="profile.html">Profile</a></li>
+        </ul>
+    </header>
+
+    <main>
+        <div id="welcome-section">
+            <div class="card">
+                <h1>Welcome to Dashboard</h1>
+                <p>Manage your daily records, attendance and more.</p>
+            </div>
+        </div>
+
+        <iframe id="attendance-frame" src="index.html" class="content-frame"></iframe>
+
+        <iframe id="list-frame" src="list.html" class="content-frame"></iframe>
+    </main>
+
+    <script>
+        function showPage(pageType) {
+            // Mundhu anni hide cheyali
+            document.getElementById('welcome-section').style.display = 'none';
+            document.getElementById('attendance-frame').style.display = 'none';
+            document.getElementById('list-frame').style.display = 'none';
+
+            // Kavalsina section show cheyali
+            if(pageType === 'home') {
+                document.getElementById('welcome-section').style.display = 'flex';
+            } 
+            else if(pageType === 'attendance') {
+                document.getElementById('attendance-frame').style.display = 'block';
+            } 
+            else if(pageType === 'list') {
+                document.getElementById('list-frame').style.display = 'block';
+            }
+            
+            // Active link color change logic
+            let links = document.querySelectorAll('.header-contents li a');
+            links.forEach(link => link.classList.remove('active-nav'));
+            event.currentTarget.classList.add('active-nav');
+        }
+    </script>
+</body>
+</html>

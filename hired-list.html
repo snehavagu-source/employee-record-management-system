@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hired Employees List</title>
+    <link rel="stylesheet" href="hired-list.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container">
+        <h2 class="main-title">Onboarding & Hired List</h2>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <h4>Total Hired</h4>
+                <p>12</p>
+            </div>
+            <div class="stat-card">
+                <h4>Ready to Join</h4>
+                <p>05</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Successfully Hired Candidates</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Designation</th>
+                        <th>Joining Date</th>
+                        <th>Onboarding Status</th>
+                    </tr>
+                </thead>
+                <tbody id="hiredList">
+                    <tr>
+                        <td><strong>Jane Smith</strong></td>
+                        <td>HR Manager</td>
+                        <td>Mar 15, 2026</td>
+                        <td><span class="status selected">Completed</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>John Doe</strong></td>
+                        <td>Frontend Dev</td>
+                        <td>Mar 20, 2026</td>
+                        <td><span class="status progress">Pending Docs</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="navigation-box">
+            <button class="btn-back" onclick="window.location.href='recruitment.html'">← Back to Recruitment</button>
+        </div>
+    </div>
+
+</body>
+</html>

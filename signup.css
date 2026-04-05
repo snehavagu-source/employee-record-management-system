@@ -1,0 +1,73 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:url("images/M1.png") no-repeat center center/cover;
+    position:relative;
+}
+
+/* Blur overlay same as login */
+body::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    backdrop-filter: blur(6px);
+    background:rgba(255,255,255,0.2);
+    z-index:0;
+}
+
+.signup-wrapper{
+    position:relative;
+    z-index:1;
+    width:350px;
+}
+
+.signup-wrapper h2{
+    margin-bottom:20px;
+    font-size:28px;
+}
+
+.signup-box{
+    background:rgba(255,255,255,0.95);
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+
+.signup-box input{
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+.signup-box button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:6px;
+    background:#333;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.signup-box button:hover{
+    background:#555;
+}
+
+.text{
+    margin-top:15px;
+}

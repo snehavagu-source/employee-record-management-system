@@ -1,0 +1,109 @@
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f5f7fa;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.profile-card {
+    background: #ffffff;
+    width: 500px;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+    border: 1px solid #e1e4e8;
+}
+
+/* Thick Blue Official Header */
+.header {
+    background-color: #003366; /* Deep Thick Blue (Navy) */
+    padding: 18px;
+    text-align: left;
+    padding-left: 25px;
+}
+
+.header h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.content {
+    padding: 25px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.input-box {
+    margin-bottom: 12px;
+}
+
+.full-width {
+    grid-column: span 2;
+}
+
+.input-box label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.input-box input {
+    width: 100%;
+    padding: 10px;
+    font-size: 15px; /* Official Standard Font Size */
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    box-sizing: border-box;
+    color: #333;
+    background-color: #fdfdfd;
+}
+
+.input-box input:disabled {
+    background-color: #f8f9fa;
+    border: 1px solid transparent;
+    color: #212529;
+    padding-left: 5px;
+    font-weight: 500;
+}
+
+.btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+    justify-content: flex-end; /* Buttons right side ki pettanu professional ga untundi */
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+}
+
+.btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.btn-edit { background-color: #0056b3; color: white; }
+.btn-save { background-color: #218838; color: white; }
+.btn-delete { background-color: #c82333; color: white; }
+.btn-back { background-color: #6c757d; color: white; }
+
+.btn:hover {
+    opacity: 0.9;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}

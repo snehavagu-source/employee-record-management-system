@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee List</title> 
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f2f5; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #1a73e8; } 
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #1a73e8; color: white; }
+        .btn-view { background: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+        .btn-del { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+        .no-data { text-align: center; padding: 20px; color: #888; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Employee List</h1>
+    <a href="dashboard.html" style="display: inline-block; margin-bottom: 15px; color: #1a73e8;">← Back to Dashboard</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Department</th>
+                <!-- <th>Position</th> -->
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+    </table>
+    <div id="noDataMsg" class="no-data" style="display: none;">No employees found. Add some from Dashboard!</div>
+</div>
+
+<script>
+async function loadEmployees() {
+    let tableBody = document.getElementById("tableBody");
+    let noDataMsg = document.getElementById("noDataMsg");
+
+    try {
+        // 1. Backend nunchi data techaru (GET Request)
+        const response = await fetch('http://localhost:5000/api/get/employees');
+        const employees = await response.json();
+
+        // Table clear cheyadam
+        tableBody.innerHTML = "";
+
+        if (!employees || employees.length === 0) {
+            noDataMsg.style.display = "block";
+            return;
+        } else {
+            noDataMsg.style.display = "none";
+        }
+
+        // 2. MongoDB data ni loop chesi table rows create cheyadam
+        employees.forEach((emp) => {
+            let row = `<tr>
+                <td>${emp._id.substring(0, 8)}...</td> <td>${emp.name || '---'}</td>
+                <td>${emp.phone || '---'}</td>
+                <td>${emp.department || '---'}</td>
+                <td>
+                    <button class="btn-view" onclick="viewEmployee('${emp._id}')">View</button>
+                    <button class="btn-del" onclick="deleteEmployee('${emp._id}')">Delete</button>
+                </td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+    } catch (error) {
+        console.error("Error loading employees:", error);
+    }
+}
+
+// 3. View function: URL parameter ga ID pampali
+function viewEmployee(id) {
+    window.location.href = `viewemployee.html?id=${id}`;
+}
+
+// 4. Delete function: Database nunchi delete cheyadam
+async function deleteEmployee(id) {
+    if(confirm("Are you sure you want to delete this employee?")) {
+        try {
+            const response = await fetch(`http://localhost:5000/api/delete/employee/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                alert("Employee Deleted Successfully!");
+                loadEmployees(); // List ni refresh chestundi
+            }
+        } catch (error) {
+            alert("Delete failed!");
+        }
+    }
+}
+
+// Page load avvagane function run avvali
+window.onload = loadEmployees;
+</script>
+</body>
+</html>.

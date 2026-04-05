@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Add Employee</title>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f4f7f6; padding: 40px; }
+        .form-container { max-width: 500px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        select { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #1a73e8; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #1557b0; }
+        .link { text-align: center; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Add New Employee</h2>
+    <!-- <input type="text" id="id" placeholder="Employee ID"> -->
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email Address">
+    <input type="text" id="phone" placeholder="Phone Number">
+    <!-- <input type="text" id="dept" placeholder="Department"> -->
+     <select name="" id="dept">
+        <option value="">Select Department</option>
+        <option value="AIML">AIML</option>
+        <option value="ECE">ECE</option>
+        <option value="CSE">CSE</option>
+        <option value="DS">DS</option>
+     </select>
+    <input type="text" id="pos" placeholder="Position (Job Title)">
+    <input type="number" id="salary" placeholder="Salary">
+    
+    <button onclick="addEmployee()">Add to List</button>
+    
+    <div class="link">
+        <a href="employelist.html">View Employee List</a>
+    </div>
+</div>
+
+<script>
+async function addEmployee() {
+    // 1. Dashboard nundi data tiskovadam
+    let newEmp = {
+        // Note: MongoDB auto-generate chestundi ID ni, 
+        // kani nuvvu custom ID kavali ante backend schema lo 'empId' ani pettuko.
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        department: document.getElementById("dept").value,
+        position: document.getElementById("pos").value,
+        salary: document.getElementById("salary").value
+    };
+
+    // Validation
+    if(!newEmp.name || !newEmp.email) {
+        alert("Name and Email are mandatory!");
+        return;
+    }
+
+    try {
+        // 2. Data ni MongoDB ki pampadam (POST Request)
+        const response = await fetch('http://localhost:5000/api/add/employee', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(newEmp)
+        });
+
+        if (response.ok) {
+            alert("Employee Added to Database Successfully! ✅");
+            
+            // Fields clear cheyadam
+            document.querySelectorAll("input").forEach(input => input.value = "");
+            
+            // Direct ga list page ki pampudam data chudtaniki
+            window.location.href = "employelist.html";
+        } else {
+            const errorData = await response.json();
+            alert("Error: " + errorData.error);
+        }
+    } catch (error) {
+        console.error("Error adding employee:", error);
+        alert("Server connect avvaledu mama! node server.js run avtunda?");
+    }
+}
+</script>
+</body>
+</html>

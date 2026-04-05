@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Profile</title>
+    <link rel="stylesheet" href="profile.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="brand">Employee Record Management System</div>
+        <nav class="top-nav">
+            <a href="#" class="active">Profile</a>
+        </nav>
+    </header>
+
+    <div class="layout-container">
+        <aside class="sidebar">
+            <h2 class="logo-text">WORKFLOW AI</h2>
+            <div class="nav-menu">
+                <button class="menu-item active">Profile</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="profile-card">
+
+                <!-- Profile Header -->
+                <div class="profile-header">
+                    <img src="https://via.placeholder.com/80" alt="User" class="user-avatar">
+                    <div class="user-info">
+                        <h1 id="username">Loading...</h1>
+                        <p id="role">Loading...</p>
+                    </div>
+                </div>
+
+                <!-- Details -->
+                <div class="details-row">
+                    <div class="info-card">
+                        <h3>Personal Info</h3>
+                        <p><strong>ID:</strong> <span id="userId"></span></p>
+                        <p><strong>Email:</strong> <span id="email"></span></p>
+                        <p><strong>Dept:</strong> <span id="dept"></span></p>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>Skills</h3>
+                        <div class="skill-tags" id="skills">
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <!-- <div class="footer-btns">
+                    <button class="btn btn-edit">Edit Profile</button>
+                    <button class="btn btn-pdf">Download PDF</button>
+                </div> -->
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function loadProfile() {
+            const username = localStorage.getItem("username");
+
+            if (!username) {
+                alert("User not logged in!");
+                return;
+            }
+
+            try {
+                const res = await fetch(`http://localhost:5000/api/user/${username}`);
+                const data = await res.json();
+
+                if (!data.data) {
+                    alert("User not found");
+                    return;
+                }
+
+                const user = data.data;
+
+                // ✅ Fill basic info
+                document.getElementById("username").innerText = user.username;
+                document.getElementById("userId").innerText = user.id;
+
+                // ✅ Optional fields (if backend supports)
+                document.getElementById("email").innerText = user.username || "Not provided";
+                document.getElementById("dept").innerText = user.dept || "Not assigned";
+                document.getElementById("role").innerText = user.role || "Employee";
+
+                // ✅ Skills (array expected)
+                const skillsContainer = document.getElementById("skills");
+                skillsContainer.innerHTML = "";
+
+                if (user.skills && user.skills.length > 0) {
+                    user.skills.forEach(skill => {
+                        const span = document.createElement("span");
+                        span.innerText = skill;
+                        skillsContainer.appendChild(span);
+                    });
+                } else {
+                    skillsContainer.innerHTML = "<span>No skills added</span>";
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert("Server not running!");
+            }
+        }
+
+        // 🚀 Load on page start
+        window.onload = loadProfile;
+    </script>
+
+</body>
+</html>

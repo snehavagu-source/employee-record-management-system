@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workflow AI - Employee Portal</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">WORKFLOW AI</div>
+        <nav>
+            <div class="nav-link active" id="link-attendance" onclick="openPage('attendance', this)">Attendance</div>
+            <div class="nav-link" id="link-leave" onclick="openPage('leave', this)">Leave Request</div>
+            <div class="nav-link" id="link-holidays" onclick="openPage('holidays', this)">Holidays</div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="attendance" class="page active">
+            <div class="card">
+                <h2 class="card-title">Employee Attendance</h2>
+                <div class="attendance-display">
+                    <p id="current-date" class="date-text">Tue Mar 03 2026</p>
+                    <h1 id="clock" class="clock-text">00:00:00</h1>
+                    <span class="label-text">CURRENT TIME</span>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-punch-in" onclick="checkInOrOut('checkin')">Punch In</button>
+                    <button class="btn btn-punch-out" onclick="checkInOrOut('checkout')">Punch Out</button>
+                </div>
+
+                <div class="navigation-controls">
+                    <span></span>
+                    <button class="btn-nav btn-next" onclick="navigateTo('leave')">Next: Leave Request →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="leave" class="page">
+            <div class="card">
+                <h2 class="card-title">Apply for Leave</h2>
+                <form class="leave-form" onsubmit="event.preventDefault(); alert('Leave Request Submitted Successfully!');">
+                    <div class="form-group">
+                        <label>Leave Category</label>
+                        <select required>
+                            <option value="">Select Category</option>
+                            <option>Sick Leave</option>
+                            <option>Casual Leave</option>
+                        </select>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>End Date</label>
+                            <input type="date" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Reason</label>
+                        <textarea rows="3" placeholder="Briefly explain..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-punch-in" style="width: 100%;">Submit Request</button>
+                </form>
+
+                <div class="navigation-controls">
+                    <button class="btn-nav btn-back" onclick="navigateTo('attendance')">← Back</button>
+                    <button class="btn-nav btn-next" onclick="navigateTo('holidays')">Next: Holidays →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="holidays" class="page">
+            <div class="card">
+                <h2 class="card-title">Holiday Calendar 2026</h2>
+                <table class="holiday-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Occasion</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Jan 14</td><td>Sankranthi</td></tr>
+                        <tr><td>Jan 26</td><td>Republic Day</td></tr>
+                        <tr><td>Aug 15</td><td>Independence Day</td></tr>
+                        <tr><td>Oct 02</td><td>Gandhi Jayanti</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="navigation-controls">
+                    <button class="btn-nav btn-back" onclick="navigateTo('leave')">← Back</button>
+                    <button class="btn-nav btn-next" onclick="navigateTo('attendance')">Restart</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Digital Clock Logic
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            document.getElementById('current-date').innerText = now.toDateString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Navigation Logic
+        function openPage(pageId, element) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            if(element) element.classList.add('active');
+        }
+
+        function navigateTo(pageId) {
+            const link = document.getElementById('link-' + pageId);
+            openPage(pageId, link);
+        }
+
+        function statusAlert(msg) {
+            alert(msg + " at " + new Date().toLocaleTimeString());
+        }
+
+        async function checkInOrOut(action)
+        {
+            const username = localStorage.getItem("username") || "Unknown User";
+            const payload = { username: username, action: action }; 
+            const response = await fetch('http://localhost:5000/api/attendance', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                 },
+                body: JSON.stringify(payload) // Example payload
+            });
+            const data = await response.json();
+            if(response.ok)
+            {
+                alert(data.message + " at " + new Date().toLocaleTimeString());
+            }
+            else
+            {
+                alert("Failed to " + action + ": " + data.message);
+            }
+        }
+    </script>
+</body>
+</html>

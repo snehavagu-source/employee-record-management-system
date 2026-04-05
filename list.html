@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workflow AI Dashboard</title>
+    <link rel="stylesheet" href="list.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">WORKFLOW AI</div>
+        <nav>
+            <button class="nav-btn active" onclick="openSection(event, 'attendance-section')">
+                Attendance
+            </button>
+            <button class="nav-btn" onclick="openSection(event, 'leave-section')">
+                Leave Request
+            </button>
+        </nav>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- ================= ATTENDANCE ================= -->
+        <div id="attendance-section" class="tab-content active-content">
+            <div class="card">
+                <div class="card-title">
+                    <h2>Attendance History</h2>
+                    <p>Track your daily logs here.</p>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>In Time</th>
+                            <th>Out Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <!-- ✅ IMPORTANT ID -->
+                    <tbody id="attendance-body">
+                        <tr>
+                            <td colspan="4" style="text-align:center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= LEAVE ================= -->
+        <div id="leave-section" class="tab-content">
+            <div class="card">
+                <div class="card-title">
+                    <h2>Leave Request List</h2>
+                    <p>Employee leave status overview.</p>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Duration</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Sick Leave</td>
+                            <td>2 Days</td>
+                            <td>Fever</td>
+                            <td><span class="badge approved">Approved</span></td>
+                        </tr>
+                        <tr>
+                            <td>Casual Leave</td>
+                            <td>1 Day</td>
+                            <td>Personal Work</td>
+                            <td><span class="badge pending">Pending</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 🔁 Tab Switching
+        function openSection(evt, sectionId) {
+            var i, tabcontent, navlinks;
+
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active-content");
+            }
+
+            navlinks = document.getElementsByClassName("nav-btn");
+            for (i = 0; i < navlinks.length; i++) {
+                navlinks[i].classList.remove("active");
+            }
+
+            document.getElementById(sectionId).classList.add("active-content");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // 📊 Fetch Attendance
+        async function getAttendance() {
+            const username = localStorage.getItem("username");
+
+            if (!username) {
+                alert("User not logged in!");
+                return;
+            }
+
+            try {
+                const res = await fetch(`http://localhost:5000/api/attendance/${username}`);
+                const data = await res.json();
+
+                const tbody = document.getElementById("attendance-body");
+                tbody.innerHTML = "";
+
+                // ❌ No data
+                if (!data.data || data.data.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align:center;">
+                                No attendance records found
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                // ✅ Fill table
+                data.data.forEach(item => {
+                    const checkIn = new Date(item.checkInTime);
+                    const checkOut = item.checkOutTime ? new Date(item.checkOutTime) : null;
+
+                    const date = checkIn.toDateString();
+                    const inTime = checkIn.toLocaleTimeString();
+                    const outTime = checkOut ? checkOut.toLocaleTimeString() : "-";
+
+                    const status = checkOut ? "Present" : "Incomplete";
+
+                    const row = `
+                        <tr>
+                            <td>${date}</td>
+                            <td>${inTime}</td>
+                            <td>${outTime}</td>
+                            <td>
+                                <span class="${checkOut ? 'txt-present' : 'txt-pending'}">
+                                    ${status}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+
+                    tbody.innerHTML += row;
+                });
+
+            } catch (error) {
+                console.error(error);
+                alert("Server not running!");
+            }
+        }
+
+        // 🚀 Auto load
+        window.onload = function () {
+            getAttendance();
+        };
+    </script>
+
+</body>
+</html>

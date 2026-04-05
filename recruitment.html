@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruitment Management System</title>
+    <link rel="stylesheet" href="recruitment.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container">
+        <h2 class="main-title">Recruitment Management</h2>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3>Active Job Postings</h3>
+                <button onclick="openAddModal()" style="border-radius: 10px; padding: 10px; border: black; font: bold;">Add New Job</button>
+            </div>
+            <div id="job-list">
+                
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Candidate Pipeline</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Candidate Name</th>
+                        <th>Applied For</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>John Doe</strong></td>
+                        <td>Frontend Dev</td>
+                        <td><span class="status progress">In Progress</span></td>
+                        <td><button class="btn-manage" onclick="openManageModal('John Doe', 'Frontend Dev')">Manage</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('editModal')">&times;</span>
+            <h2>Edit Job Posting</h2>
+            <div style="text-align: left; margin-top: 20px;">
+                <label>Job Title</label>
+                <input type="text" id="editJobTitle" class="form-input">
+                
+                <label>Details (Openings & Exp)</label>
+                <input type="text" id="editJobDetails" class="form-input">
+            </div>
+            <input type="hidden" id="targetJobId">
+            <button class="btn-action btn-hire" style="margin-top: 20px; width: 100%;" onclick="saveJobChanges()">Save Changes</button>
+        </div>
+    </div>
+
+    <div id="actionModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('actionModal')">&times;</span>
+            <h2 id="displayTitle">Manage Candidate</h2>
+            <p id="displayRole" style="color: #666; margin-bottom: 20px;">Role: </p>
+            <div class="modal-actions">
+                <button class="btn-action btn-hire" onclick="handleDecision('Hired')">Hire</button>
+                <button class="btn-action btn-reject" onclick="handleDecision('Rejected')">Reject</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('addModal')">&times;</span>
+            <h2>Add New Job Posting</h2>
+
+            <div style="text-align: left; margin-top: 20px;">
+                <label>Job Title</label>
+                <input type="text" id="newJobTitle" class="form-input">
+
+                <label>Details (Openings & Exp)</label>
+                <input type="text" id="newJobDetails" class="form-input">
+            </div>
+
+            <button class="btn-action btn-hire" 
+                    style="margin-top: 20px; width: 100%;" 
+                    onclick="addNewJob()">
+                Add Job
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- EDIT JOB LOGIC ---
+        function openEditModal(jobId) {
+
+            const jobElement = document.querySelector(`[data-id='${jobId}']`);
+
+            const title = jobElement.querySelector('.job-title').innerText;
+            const details = jobElement.querySelector('.job-details').innerText;
+
+            document.getElementById('editJobTitle').value = title;
+            document.getElementById('editJobDetails').value = details;
+            document.getElementById('targetJobId').value = jobId; // 🔥 real id
+
+            document.getElementById('editModal').style.display = "block";
+        }
+
+        async function saveJobChanges() {
+
+            const jobId = document.getElementById('targetJobId').value;
+            const newTitle = document.getElementById('editJobTitle').value;
+            const newDetails = document.getElementById('editJobDetails').value;
+
+            if (newTitle === "" || newDetails === "") {
+                alert("Please fill all fields!");
+                return;
+            }
+
+            const payload = {
+                title: newTitle,
+                details: newDetails
+            };
+
+            try {
+                const response = await fetch(
+                    `http://localhost:5000/api/update/job/${jobId}`,
+                    {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                if (response.ok) {
+                    alert("Job Updated Successfully!");
+                    closeModal('editModal');
+                    loadJobs();   // 🔥 reload jobs from DB
+                } else {
+                    alert("Failed to update job");
+                }
+
+            } catch (error) {
+                console.error("Update error:", error);
+                alert("Server error while updating");
+            }
+        }
+
+        // --- MANAGE CANDIDATE LOGIC ---
+        function openManageModal(name, role) {
+            document.getElementById('actionModal').style.display = "block";
+            document.getElementById('displayTitle').innerText = name;
+            document.getElementById('displayRole').innerText = "Position: " + role;
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = "none";
+        }
+
+        function handleDecision(decision) {
+            alert("Candidate has been " + decision);
+            closeModal('actionModal');
+        }
+
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = "none";
+            }
+        }
+
+        let jobCount = 3; // starting after existing jobs
+
+        function openAddModal() {
+            document.getElementById("addModal").style.display = "block";
+        }
+
+        async function addNewJob() {
+            const title = document.getElementById("newJobTitle").value;
+            const details = document.getElementById("newJobDetails").value;
+
+            if (title === "" || details === "") {
+                alert("Please fill all fields!");
+                return;
+            }
+
+            const payload = {
+                title: title,
+                details: details
+            }
+            const response = await fetch('http://localhost:5000/api/add/job', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            if(response.ok)
+            {
+                // Clear fields
+                document.getElementById("newJobTitle").value = "";
+                document.getElementById("newJobDetails").value = "";
+
+                alert("New Job Added Successfully!");
+                closeModal("addModal");
+                loadJobs(); 
+            }
+            else
+            {
+                alert("Failed to add job. Please try again.");
+            }
+        }
+
+        async function loadJobs() {
+            try {
+                const response = await fetch('http://localhost:5000/api/get/jobs', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const jobs = await response.json();
+
+                const jobList = document.getElementById("job-list");
+
+                // Clear existing jobs before rendering
+                jobList.innerHTML = "";
+
+                jobs.forEach(job => {
+
+                    const jobDiv = document.createElement("div");
+                    jobDiv.className = "job-item";
+                    jobDiv.setAttribute("data-id", job._id); // 🔥 store real ID
+
+                    jobDiv.innerHTML = `
+                        <div>
+                            <strong class="job-title">${job.title}</strong><br>
+                            <small class="job-details">${job.details}</small>
+                        </div>
+                        <button class="btn-primary"
+                            onclick="openEditModal('${job._id}')">
+                            Edit Posting
+                        </button>
+                    `;
+
+                    jobList.appendChild(jobDiv);
+                });
+
+            } catch (error) {
+                console.error("Error loading jobs:", error);
+            }
+        }
+
+        window.onload = function() {
+            loadJobs();
+        }
+        </script>
+
+</body>
+</html>
